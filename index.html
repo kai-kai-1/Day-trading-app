@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>短期トレード支援アプリ</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>短期トレード支援アプリ（叩き台）</h1>
+      <p class="lead">
+        手動で取得した日足データを入力し、LLMへ送信するためのプロンプトを整形します。
+      </p>
+    </header>
+    <main class="app-main">
+      <section class="input-panel">
+        <h2>入力フォーム</h2>
+        <form id="trade-form">
+          <div class="field-group">
+            <label for="trading-date">分析対象日 <span class="note">（例: 2025-10-18）</span></label>
+            <input
+              type="date"
+              id="trading-date"
+              name="tradingDate"
+              required
+              aria-describedby="date-help"
+            />
+            <p id="date-help" class="help">
+              市場が休場の日を避け、終値確定後のデータで更新してください。
+            </p>
+          </div>
+          <div class="field-group">
+            <label for="capital">利用可能資金 <span class="note">（円）</span></label>
+            <input
+              type="number"
+              id="capital"
+              name="capital"
+              min="0"
+              step="1000"
+              placeholder="1000000"
+              aria-describedby="capital-help"
+            />
+            <p id="capital-help" class="help">
+              口座全体の概算額を入力。空欄の場合はLLMに「未入力」と伝えます。
+            </p>
+          </div>
+          <div class="field-group">
+            <label for="watchlist">ウォッチ銘柄 <span class="note">（1行1銘柄）</span></label>
+            <textarea
+              id="watchlist"
+              name="watchlist"
+              rows="4"
+              placeholder="7203 トヨタ自動車&#10;6758 ソニーグループ"
+              aria-describedby="watchlist-help"
+            ></textarea>
+            <p id="watchlist-help" class="help">
+              銘柄コードと名称を入力。上場市場サフィックス（例: <code>.T</code>）は任意。
+            </p>
+          </div>
+          <div class="field-group">
+            <label for="ohlcv">日足データ（直近5日以上推奨）</label>
+            <textarea
+              id="ohlcv"
+              name="ohlcv"
+              rows="10"
+              placeholder="トヨタ: 10/13 O:2950 H:2980 L:2920 C:2965 V:5.1M MA5:2940 MA20:2890 RSI14:58&#10;ソニー: 10/13 O:13800 H:13940 L:13750 C:13890 V:1.2M RSI14:62"
+              aria-describedby="ohlcv-help"
+              required
+            ></textarea>
+            <p id="ohlcv-help" class="help">
+              Yahoo!ファイナンスやTradingViewからコピーした数値を貼り付け。MAやRSIが未取得の場合は省略可。
+            </p>
+          </div>
+          <div class="field-group">
+            <label for="market-note">市況メモ</label>
+            <textarea
+              id="market-note"
+              name="marketNote"
+              rows="4"
+              placeholder="日経平均 +0.4%、米国株上昇、円安方向など"
+            ></textarea>
+          </div>
+          <div class="field-group">
+            <label for="goal">本日の目標</label>
+            <input
+              type="text"
+              id="goal"
+              name="goal"
+              placeholder="翌営業日の候補確認と指示"
+            />
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">プロンプト生成</button>
+            <button type="button" id="clear-storage" class="secondary">
+              保存データ削除
+            </button>
+          </div>
+        </form>
+      </section>
+      <section class="output-panel">
+        <h2>LLM送信用プロンプト</h2>
+        <div class="output-actions">
+          <button type="button" id="copy-output" class="primary">
+            プロンプトをコピー
+          </button>
+          <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+        </div>
+        <pre id="prompt-output" class="prompt-output" aria-live="polite"></pre>
+        <section class="checklist">
+          <h3>入力チェックリスト</h3>
+          <ul>
+            <li>Yahoo!とTradingViewの終値差が1円以内か確認しましたか？</li>
+            <li>出来高は「M（百万）」や「K（千）」など単位を揃えましたか？</li>
+            <li>MA・RSI未取得時は理由を市況メモへ記載しましたか？</li>
+          </ul>
+        </section>
+      </section>
+    </main>
+    <footer class="app-footer">
+      <small>© 2025 短期トレード支援アプリ（プロトタイプ）</small>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
